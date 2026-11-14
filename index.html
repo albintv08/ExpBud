@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ExpBud - Budget Planner & Expense Tracker</title>
+<style>
+:root{--bg:#fff;--card:#eaf3f3;--ink:#17252a;--mut:#4d6b78;--acc:#0f7c8a;--warn:#c47a0c;--bad:#c23b4d;--line:#c3d8db;--on:#fff;color-scheme:light;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1d22;--card:#16303a;--ink:#e8f1f2;--mut:#9db8c0;--acc:#4fc3d1;--warn:#f2a541;--bad:#ff8a9a;--line:#294953;--on:#0e1d22;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1d22;--card:#16303a;--ink:#e8f1f2;--mut:#9db8c0;--acc:#4fc3d1;--warn:#f2a541;--bad:#ff8a9a;--line:#294953;--on:#0e1d22;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Calibri,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+h1{font:700 2.2rem/1.15 Cambria,Georgia,serif;margin:0 0 4px}
+h2{font:700 1.2rem Cambria,Georgia,serif;margin:0 0 12px}
+.sub{color:var(--mut);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+@media(max-width:768px){.grid{grid-template-columns:1fr}}
+.box{background:var(--card);border-radius:12px;padding:18px;margin-bottom:16px}
+label{display:block;font-size:.9rem;color:var(--mut);margin:10px 0 3px}
+input,select,button,textarea{font:inherit;color:var(--ink)}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--acc);color:var(--on);font-weight:700}
+button.g{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+button.x{background:transparent;color:var(--bad);padding:2px 8px;font-size:1.1rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:flex-end}
+.stats{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:10px}
+.stats b{display:block;font:700 1.5rem Cambria,Georgia,serif}.stats span{color:var(--mut);font-size:.88rem}
+.cat{padding:10px 0;border-bottom:1px solid var(--line)}
+.top{display:grid;grid-template-columns:1fr 100px auto;gap:10px;align-items:center}
+.top b{overflow-wrap:anywhere}
+.track{height:12px;border-radius:6px;background:var(--bg);margin:8px 0 4px;overflow:hidden;border:1px solid var(--line)}
+.track i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.bar{display:grid;grid-template-columns:95px 1fr auto;gap:10px;align-items:center;margin:6px 0;font-size:.92rem}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--acc);min-width:2px}
+.ok{color:var(--mut)}.w{color:var(--warn);font-weight:700}.o{color:var(--bad);font-weight:700}
+.inline{flex:1;min-width:120px}
+table{width:100%;border-collapse:collapse;font-size:.95rem;margin-top:10px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.empty{color:var(--mut);padding:14px 0}
+.tw{overflow-x:auto}
+textarea{height:95px;margin-top:10px;font:13px/1.4 Consolas,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>ExpBud</h1>
+ <p class="sub">Unified budget planner and expense tracker. Plan your monthly limits, log expenses, and see everything stay in sync. Data stays in this browser.</p>
+
+ <div class="grid">
+  <div>
+   <section class="box">
+    <h2>Monthly Income</h2>
+    <label for="inc">Income this month</label>
+    <input id="inc" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+    <div class="row">
+     <button id="starter">Apply 50/30/20 split</button>
+     <select id="cur" aria-label="Currency" style="width:auto">
+      <option>₹</option><option>$</option><option>€</option><option>£</option>
+     </select>
+    </div>
+    <p class="sub" style="margin:8px 0 0;font-size:.85rem">50% needs, 30% wants, 20% savings across your categories.</p>
+   </section>
+
+   <section class="box">
+    <h2>Add Expense</h2>
+    <label for="amt">Amount</label>
+    <input id="amt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+    <label for="dt">Date</label>
+    <input id="dt" type="date">
+    <label for="cat">Category</label>
+    <select id="cat"></select>
+    <label for="note">Note (optional)</label>
+    <input id="note" type="text" maxlength="80" placeholder="Dinner with friends">
+    <div class="row">
+     <button id="add">Add expense</button>
+    </div>
+    <p id="msg" role="status" style="color:var(--bad);margin:8px 0 0;font-size:.9rem"></p>
+   </section>
+  </div>
+
+  <div>
+   <section class="box">
+    <h2>Budget vs Actual</h2>
+    <div class="stats">
+     <div><b id="tb">0</b><span>budgeted</span></div>
+     <div><b id="ts">0</b><span>total spent</span></div>
+     <div><b id="tr">0</b><span>left to spend</span></div>
+    </div>
+    <p id="alloc" role="status" style="margin:0 0 8px;font-size:.9rem"></p>
+    <div id="cats"></div>
+    <div class="row">
+     <div class="inline">
+      <label for="nn">New category</label>
+      <input id="nn" type="text" maxlength="30" placeholder="Subscriptions">
+     </div>
+     <button class="g" id="addc">Add category</button>
+    </div>
+   </section>
+  </div>
+ </div>
+
+ <section class="box">
+  <h2>Expense Activity & Summary</h2>
+  <div class="row" style="margin:0 0 10px">
+   <div style="flex:1"><label for="fm">Month</label><select id="fm"></select></div>
+   <div style="flex:1"><label for="fc">Category</label><select id="fc"></select></div>
+  </div>
+  <div class="stats">
+   <div><b id="tot">0</b><span>filtered spent</span></div>
+   <div><b id="cnt">0</b><span>entries</span></div>
+   <div><b id="top">–</b><span>biggest category</span></div>
+  </div>
+  <div id="chart" style="margin-bottom:14px"></div>
+  <div class="tw">
+   <table>
+    <thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="n">Amount</th><th></th></tr></thead>
+    <tbody id="list"></tbody>
+   </table>
+  </div>
+  <div id="empty" class="empty">No expenses logged yet. Add your first expense above.</div>
+  <div class="row">
+   <button class="g" id="csvb">Show CSV</button>
+   <button class="g" id="reset">Clear all data</button>
+  </div>
+  <div id="csvw" hidden>
+   <textarea id="csv" readonly></textarea>
+   <div class="row"><button class="g" id="copy">Copy CSV</button><span id="cm" style="color:var(--mut)"></span></div>
+  </div>
+ </section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(){
+ localStorage.setItem('expbud_state',JSON.stringify(S));
+ localStorage.setItem('expbud_items',JSON.stringify(items));
+}
+
+let S=load('expbud_state',{inc:0,cur:'₹',cats:[
+ {n:'Food',l:0},{n:'Transport',l:0},{n:'Housing',l:0},{n:'Bills',l:0},{n:'Health',l:0},{n:'Fun',l:0},{n:'Savings',l:0},{n:'Other',l:0}
+]});
+let items=load('expbud_items',[]);
+
+const money=n=>S.cur+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function updateMonths(){
+ const m=[...new Set([today().slice(0,7),...items.map(i=>i.d.slice(0,7))])].sort().reverse();
+ const sel=$('fm').value;
+ $('fm').innerHTML='<option value="">All months</option>'+m.map(x=>`<option value="${x}">${x}</option>`).join('');
+ $('fm').value=m.includes(sel)?sel:'';
+}
+
+function render(){
+ $('inc').value=S.inc||'';
+ $('cur').value=S.cur;
+ updateMonths();
+
+ const catOpts=S.cats.map(c=>`<option value="${esc(c.n)}">${esc(c.n)}</option>`).join('');
+ $('cat').innerHTML=catOpts;
+ const prevFc=$('fc').value;
+ $('fc').innerHTML='<option value="">All categories</option>'+catOpts;
+ if(S.cats.some(c=>c.n===prevFc)) $('fc').value=prevFc;
+
+ const curMonth=today().slice(0,7);
+ const catSpendMap={};
+ items.filter(i=>i.d.startsWith(curMonth)).forEach(i=>{catSpendMap[i.c]=(catSpendMap[i.c]||0)+i.a});
+
+ const tb=S.cats.reduce((a,c)=>a+c.l,0);
+ const ts=items.filter(i=>i.d.startsWith(curMonth)).reduce((a,c)=>a+c.a,0);
+ $('tb').textContent=money(tb);
+ $('ts').textContent=money(ts);
+ $('tr').textContent=money(tb-ts);
+
+ const un=S.inc-tb;
+ $('alloc').innerHTML=S.inc>0?(un<0?`<span class="o">Limits exceed income by ${money(-un)}.</span>`:`<span class="ok">${money(un)} of income unallocated.</span>`):'<span class="ok">Enter monthly income to allocate limits.</span>';
+
+ $('cats').innerHTML=S.cats.map((c,i)=>{
+  const sp=catSpendMap[c.n]||0;
+  const p=c.l>0?(sp/c.l)*100:(sp>0?100:0);
+  const st=c.l<=0&&sp<=0?['ok','No limit set']:p>=100?['o',sp>c.l?`Over by ${money(sp-c.l)}`:'Limit reached']:p>=80?['w',`Close to limit: ${money(c.l-sp)} left`]:['ok',`On track: ${money(c.l-sp)} left`];
+  return `<div class="cat">
+   <div class="top"><b>${esc(c.n)}</b>
+    <input type="number" min="0" step="0.01" inputmode="decimal" value="${c.l||''}" placeholder="Limit" data-lim="${i}">
+    <button class="x" data-del="${i}" title="Delete category">×</button>
+   </div>
+   <div class="track"><i style="width:${Math.min(100,p)}%;background:${p>=100?'var(--bad)':p>=80?'var(--warn)':'var(--acc)'}"></i></div>
+   <div class="${st[0]}">${money(sp)} spent this month · ${st[1]}</div>
+  </div>`;
+ }).join('');
+
+ const fm=$('fm').value, fc=$('fc').value;
+ const filtered=items.filter(i=>(!fm||i.d.startsWith(fm))&&(!fc||i.c===fc)).sort((a,b)=>b.d.localeCompare(a.d));
+ const tot=filtered.reduce((s,i)=>s+i.a,0);
+ const byCat={};filtered.forEach(i=>byCat[i.c]=(byCat[i.c]||0)+i.a);
+ const entries=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+ const maxSpend=entries.length?entries[0][1]:1;
+
+ $('tot').textContent=money(tot);
+ $('cnt').textContent=filtered.length;
+ $('top').textContent=entries.length?entries[0][0]:'–';
+ $('chart').innerHTML=entries.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${Math.max(2,(v/maxSpend)*100)}%"></i><span>${money(v)}</span></div>`).join('');
+
+ $('list').innerHTML=filtered.map(i=>`<tr>
+  <td>${i.d}</td><td>${esc(i.c)}</td><td>${esc(i.n||'–')}</td><td class="n">${money(i.a)}</td>
+  <td><button class="x" data-item="${i.id}" title="Delete">×</button></td>
+ </tr>`).join('');
+ $('empty').hidden=filtered.length>0;
+
+ $('csv').value='Date,Category,Note,Amount\n'+items.map(i=>[i.d,i.c,'"'+(i.n||'').replace(/"/g,'""')+'"',i.a].join(',')).join('\n');
+}
+
+$('inc').onchange=()=>{S.inc=Math.max(0,parseFloat($('inc').value)||0);save();render()};
+$('cur').onchange=()=>{S.cur=$('cur').value;save();render()};
+
+$('starter').onclick=()=>{
+ if(!(S.inc>0)){$('msg').textContent='Enter income first.';return}
+ $('msg').textContent='';
+ const needs=['Food','Transport','Housing','Bills','Health'];
+ const wants=['Fun','Other'];
+ const nEach=Math.round((S.inc*0.5/needs.length)*100)/100;
+ const wEach=Math.round((S.inc*0.3/wants.length)*100)/100;
+ S.cats.forEach(c=>{
+  if(needs.includes(c.n)) c.l=nEach;
+  else if(wants.includes(c.n)) c.l=wEach;
+  else if(c.n==='Savings') c.l=Math.round(S.inc*0.2*100)/100;
+ });
+ save();render();
+};
+
+$('add').onclick=()=>{
+ const a=parseFloat($('amt').value),d=$('dt').value;
+ if(!(a>0)){$('msg').textContent='Enter an amount greater than zero.';return}
+ if(!d){$('msg').textContent='Choose a date.';return}
+ $('msg').textContent='';
+ items.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,7),a:Math.round(a*100)/100,d,c:$('cat').value,n:$('note').value.trim()});
+ save();$('amt').value='';$('note').value='';render();$('amt').focus();
+};
+
+$('cats').onchange=e=>{
+ const i=e.target.dataset.lim;if(i===undefined)return;
+ S.cats[i].l=Math.max(0,parseFloat(e.target.value)||0);save();render();
+};
+
+$('cats').onclick=e=>{
+ const i=e.target.dataset.del;if(i===undefined)return;
+ S.cats.splice(+i,1);save();render();
+};
+
+$('addc').onclick=()=>{
+ const n=$('nn').value.trim();
+ if(!n||S.cats.some(c=>c.n.toLowerCase()===n.toLowerCase()))return;
+ S.cats.push({n,l:0});$('nn').value='';save();render();
+};
+
+$('list').onclick=e=>{
+ const id=e.target.dataset.item;if(!id)return;
+ items=items.filter(i=>i.id!==id);save();render();
+};
+
+$('fm').onchange=$('fc').onchange=render;
+$('dt').value=today();
+
+$('csvb').onclick=()=>{const w=$('csvw');w.hidden=!w.hidden;$('csvb').textContent=w.hidden?'Show CSV':'Hide CSV'};
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('csv').value);$('cm').textContent='Copied!'}
+ catch(e){$('csv').select();$('cm').textContent='Press Ctrl+C to copy'}
+};
+
+$('reset').onclick=()=>{
+ if(confirm('Are you sure you want to clear all data?')){
+  localStorage.removeItem('expbud_state');localStorage.removeItem('expbud_items');
+  S={inc:0,cur:'₹',cats:[{n:'Food',l:0},{n:'Transport',l:0},{n:'Housing',l:0},{n:'Bills',l:0},{n:'Health',l:0},{n:'Fun',l:0},{n:'Savings',l:0},{n:'Other',l:0}]};
+  items=[];render();
+ }
+};
+
+render();
+</script>
+</body>
+</html>
