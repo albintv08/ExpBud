@@ -1,33 +1,26 @@
-# ExpBud - Budget Planner & Expense Tracker
+# Expbudonline
 
-ExpBud is an integrated personal finance web app that combines monthly category budgeting with real-time expense tracking.
+make a website on Budget Planner.html and Expense Tracker.html in a single website, take a similar concept and style from it, website name is ExpBud
 
-## Features
-- **Monthly Income & 50/30/20 Rule**: Allocate your monthly income across Needs, Wants, and Savings with one click.
-- **Budget vs Actual**: Visual progress bars alerting when you are on track, nearing limits, or exceeding budgets.
-- **Unified Expense Logging**: Log expenses with dates, categories, and notes.
-- **Filtered Insights**: Filter by month and category with instant total calculations and breakdown bars.
-- **Local Persistence & Export**: Browser-saved data with one-click CSV export and clipboard copying.
+This project was built with [Lovable](https://lovable.dev).
 
-## Tech Stack
-- **Framework**: React 19, TanStack Start, Vite
-- **Styling**: Tailwind CSS v4, Lucide Icons
-- **Language**: TypeScript
+**Live app**: https://expbudonline.lovable.app
 
-## Getting Started
+## Build with Lovable
 
-1. Clone or download the repository:
-   \`\`\`bash
-   git clone https://github.com/<your-username>/expbud.git
-   cd expbud
-   \`\`\`
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/5da1c6ac-0d4a-47cf-8d12-53894154d195).
 
-2. Install dependencies:
-   \`\`\`bash
-   npm install
-   \`\`\`
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
-3. Start the local development server:
-   \`\`\`bash
-   npm run dev
-   \`\`\`
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+
+```sh
+git clone <this-repository-url>
+cd <repository-name>
+npm i
+npm run dev
+```
